@@ -45,8 +45,27 @@ public class SimulateBattleTest {
         Unit a = fighter(2, null), b = fighter(6, null), c = fighter(6, null);
         Unit d = fighter(9, null), e = fighter(10, null);
         battle.simulate(army(a, b, c), army(d, e));
-        assertEquals(List.of(b, e, c, d, a), moves);
-        assertEquals(Collections.nCopies(5, null), targets);
+        assertEquals(List.of(b, e, c, d, a, b, e, c, d, a), moves);
+        assertEquals(Collections.nCopies(10, null), targets);
+    }
+
+    @Test(timeout = 2000) public void attackAfterMissedRound() throws Exception {
+        Unit player = at(24, 0), enemy = fighter(1, null);
+        player.setProgram(new Program(player, null, null, null) {
+            private boolean ready;
+
+            @Override public Unit attack() {
+                if (!ready) {
+                    ready = true;
+                    return null;
+                }
+                enemy.setAlive(false);
+                return enemy;
+            }
+        });
+        battle.simulate(army(player), army(enemy));
+        assertEquals(List.of(player, enemy, player), moves);
+        assertFalse(enemy.isAlive());
     }
 
     @Test public void killBeforeTurn() throws Exception {
@@ -108,5 +127,22 @@ public class SimulateBattleTest {
             }
         });
         battle.simulate(army(a), army(at(0, 0)));
+    }
+
+    @Test(timeout = 2000) public void movementWithoutDamage() throws Exception {
+        Unit player = at(24, 0), enemy = fighter(1, null);
+        player.setProgram(new Program(player, null, null, null) {
+            @Override public Unit attack() {
+                if (unit.getxCoordinate() > 22) {
+                    unit.setxCoordinate(unit.getxCoordinate() - 1);
+                    return null;
+                }
+                enemy.setAlive(false);
+                return enemy;
+            }
+        });
+        battle.simulate(army(player), army(enemy));
+        assertEquals(5, moves.size());
+        assertFalse(enemy.isAlive());
     }
 }

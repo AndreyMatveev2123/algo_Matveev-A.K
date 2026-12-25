@@ -22,22 +22,29 @@ public class SimulateBattleImpl implements SimulateBattle {
         return new ArrayDeque<>(living);
     }
 
-    private long health(Army army) {
-        long sum = 0;
-        for (Unit unit : army.getUnits()) {
-            if (unit.isAlive()) sum += unit.getHealth();
+    private List<Integer> state(Army players, Army computers) {
+        List<Integer> values = new ArrayList<>();
+        for (Army army : List.of(players, computers)) {
+            for (Unit unit : army.getUnits()) {
+                if (!unit.isAlive()) continue;
+                values.add(unit.getHealth());
+                values.add(unit.getxCoordinate());
+                values.add(unit.getyCoordinate());
+                values.add(unit.getBaseAttack());
+            }
         }
-        return sum;
+        return values;
     }
 
     @Override
     public void simulate(Army playerArmy, Army computerArmy) throws InterruptedException {
+        List<Integer> previous = null;
         while (true) {
             Queue<Unit> players = turns(playerArmy);
             Queue<Unit> computers = turns(computerArmy);
             int playerCount = players.size(), computerCount = computers.size();
             if (playerCount == 0 || computerCount == 0) return;
-            long before = health(playerArmy) + health(computerArmy);
+            List<Integer> before = state(playerArmy, computerArmy);
             boolean playerTurn = true;
 
             while (!players.isEmpty() || !computers.isEmpty()) {
@@ -59,7 +66,9 @@ public class SimulateBattleImpl implements SimulateBattle {
                 if (playerCount == 0 || computerCount == 0) return;
                 playerTurn = !playerTurn;
             }
-            if (health(playerArmy) + health(computerArmy) >= before) return;
+            // Один пропуск раунда ещё не означает тупик.
+            if (before.equals(previous) && before.equals(state(playerArmy, computerArmy))) return;
+            previous = before;
         }
     }
 }
