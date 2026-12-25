@@ -1,0 +1,23 @@
+plugins { id 'java' }
+
+sourceSets {
+    main.java.srcDirs = ['heroes_student_task/src']
+    test.java.srcDirs = ['tests']
+}
+
+dependencies {
+    implementation files('heroes_student_task/libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+    testImplementation fileTree(dir: "${gradle.gradleHomeDir}/lib", include: ['junit-4*.jar', 'hamcrest-core-*.jar'])
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    archiveFileName = 'obf.jar'
+    destinationDirectory = file('dist')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

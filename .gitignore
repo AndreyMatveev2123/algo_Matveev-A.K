@@ -1,0 +1,10 @@
+heroes/
+*.tmp
+.gradle/
+build/
+.idea/
+*.iml
+.DS_Store
+heroes_student_task/libs/
+
+.vscode/
