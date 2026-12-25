@@ -5,9 +5,21 @@ sourceSets {
     test.java.srcDirs = ['tests']
 }
 
+def heroesLib = file('heroes_student_task/libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+
+repositories { mavenCentral() }
+
 dependencies {
-    implementation files('heroes_student_task/libs/heroes_task_lib-1.0-SNAPSHOT.jar')
-    testImplementation fileTree(dir: "${gradle.gradleHomeDir}/lib", include: ['junit-4*.jar', 'hamcrest-core-*.jar'])
+    implementation files(heroesLib)
+    testImplementation 'junit:junit:4.13.2'
+}
+
+compileJava {
+    doFirst {
+        if (!heroesLib.isFile()) {
+            throw new GradleException("Скопируйте библиотеку из архива курса в ${heroesLib}")
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -20,4 +32,9 @@ jar {
     destinationDirectory = file('dist')
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+}
+
+test {
+    dependsOn jar
+    classpath = sourceSets.test.output + files(jar.archiveFile) + configurations.testRuntimeClasspath
 }
