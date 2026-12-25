@@ -32,4 +32,10 @@ public class SuitableForAttackUnitsFinderTest {
         assertEquals(List.of(a), finder.getSuitableUnits(List.of(List.of(a, b)), true));
         assertTrue(finder.getSuitableUnits(List.of(List.of(b)), true).isEmpty());
     }
+
+    @Test public void outsideRows() {
+        Unit valid = at(1, 0);
+        assertEquals(List.of(valid), finder.getSuitableUnits(
+                List.of(List.of(at(0, -1), valid, at(2, 21))), true));
+    }
 }

@@ -60,4 +60,14 @@ public class GeneratePresetTest {
     @Test public void duplicateType() {
         assertEquals(11, generator.generate(List.of(types.get(0), types.get(0)), 3000).getUnits().size());
     }
+
+    @Test public void expensiveTypeDoesNotBlockCheaperOne() {
+        Unit costly = type("A", 10, 100, 50);
+        Unit free = type("B", 10, 10, 0);
+        Unit cheap = type("C", 10, 1, 25);
+        Army army = generator.generate(List.of(costly, free, cheap), 25);
+        assertEquals(25, army.getPoints());
+        assertEquals(1, army.getUnits().size());
+        assertEquals("C", army.getUnits().get(0).getUnitType());
+    }
 }

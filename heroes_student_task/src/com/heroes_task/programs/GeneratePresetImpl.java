@@ -5,6 +5,10 @@ import com.battle.heroes.army.programs.*;
 import java.util.*;
 
 public class GeneratePresetImpl implements GeneratePreset {
+    private static final int TYPE_LIMIT = 11;
+    private static final int COLUMNS = 3;
+    private static final int HEIGHT = 21;
+
     @Override
     public Army generate(List<Unit> unitList, int maxPoints) {
         List<Unit> types = new ArrayList<>();
@@ -19,12 +23,12 @@ public class GeneratePresetImpl implements GeneratePreset {
         for (Unit type : types) {
             String name = type.getUnitType();
             int count = counts.getOrDefault(name, 0);
-            while (count < 11 && units.size() < 3 * 21 && type.getCost() <= maxPoints - spent) {
+            while (count < TYPE_LIMIT && units.size() < COLUMNS * HEIGHT && type.getCost() <= maxPoints - spent) {
                 count++;
                 int index = units.size();
                 units.add(new Unit(name + " " + count, name, type.getHealth(), type.getBaseAttack(),
                         type.getCost(), type.getAttackType(), copy(type.getAttackBonuses()),
-                        copy(type.getDefenceBonuses()), 2 - index / 21, index % 21));
+                        copy(type.getDefenceBonuses()), COLUMNS - 1 - index / HEIGHT, index % HEIGHT));
                 spent += type.getCost();
             }
             counts.put(name, count);
